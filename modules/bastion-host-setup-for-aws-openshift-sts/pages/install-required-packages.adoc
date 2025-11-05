@@ -1,0 +1,125 @@
+#  Install Required Packages
+
+Here's the content for "Install Required Packages" in Antora AsciiDoc format:
+
+= Install Required Packages
+
+[role="summary"]
+This section guides you through installing the essential software packages on your bastion host. These tools are critical for interacting with AWS services, managing your OpenShift cluster, and providing a robust environment for deployment operations.
+
+When setting up a bastion host for OpenShift on AWS, you'll need a collection of command-line tools and utilities. These include tools for system administration, cloud interaction, and eventually, OpenShift cluster management. This guide will walk you through installing these foundational components.
+
+== Prerequisites
+
+This guide assumes your bastion host is running a Linux-based operating system. While the commands provided primarily target RHEL-like distributions (such as Amazon Linux 2, CentOS, or RHEL), equivalent commands for Debian-like distributions (such as Ubuntu) will be provided where differences are significant.
+
+You should have `sudo` privileges to install packages.
+
+== Step-by-Step Installation
+
+Follow these steps to install the necessary packages on your bastion host.
+
+=== 1. Update System Packages
+
+It's always a good practice to update your system's package list and installed packages to ensure you have the latest security fixes and software versions before installing new applications.
+
+*   **For RHEL-like systems (Amazon Linux, CentOS, RHEL):**
+    ```bash
+    $ sudo yum update -y
+    ```
+    (On newer RHEL/CentOS versions, `dnf` replaces `yum`: `sudo dnf update -y`)
+
+*   **For Debian-like systems (Ubuntu, Debian):**
+    ```bash
+    $ sudo apt update && sudo apt upgrade -y
+    ```
+
+=== 2. Install Core Utilities
+
+These utilities provide fundamental capabilities for file management, network operations, text editing, and process monitoring.
+
+*   `git`: Essential for cloning repositories, such as the OpenShift installer or other configuration files.
+*   `wget` & `curl`: Command-line tools for downloading files from the internet.
+*   `jq`: A lightweight and flexible command-line JSON processor, invaluable for scripting with AWS CLI and OpenShift CLI outputs.
+*   `vim` or `nano`: Command-line text editors for modifying configuration files. Choose the one you are most comfortable with.
+*   `tmux` or `screen`: Terminal multiplexers that allow you to manage multiple shell sessions from a single terminal window, crucial for long-running processes on a remote bastion host.
+*   `htop`: An interactive process viewer that provides a real-time overview of system resource usage.
+*   `unzip` & `tar`: Utilities for extracting compressed archives.
+*   `net-tools`: Provides traditional network utilities like `netstat` (though `ip` command from `iproute2` is often preferred now, `net-tools` is still widely used).
+
+*   **For RHEL-like systems:**
+    ```bash
+    $ sudo yum install -y git wget curl jq vim tmux htop unzip tar net-tools
+    ```
+    (Or `sudo dnf install -y git wget curl jq vim tmux htop unzip tar net-tools`)
+
+*   **For Debian-like systems:**
+    ```bash
+    $ sudo apt install -y git wget curl jq vim tmux htop unzip tar net-tools
+    ```
+
+=== 3. Install AWS CLI (Command Line Interface)
+
+The AWS CLI allows you to interact with Amazon Web Services directly from your terminal. This is crucial for managing AWS resources during your OpenShift deployment. We recommend installing AWS CLI v2 for the latest features and stability.
+
+1.  **Download the AWS CLI v2 installer bundle:**
+    ```bash
+    $ curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    ```
+
+2.  **Unzip the installer bundle:**
+    ```bash
+    $ unzip awscliv2.zip
+    ```
+
+3.  **Run the install program:**
+    ```bash
+    $ sudo ./aws/install
+    ```
+    By default, this command installs the AWS CLI to `/usr/local/aws-cli` and creates a symlink in `/usr/local/bin`. Ensure `/usr/local/bin` is in your system's `PATH`.
+
+4.  **Verify the installation:**
+    ```bash
+    $ aws --version
+    ```
+    You should see output similar to this, indicating the installed version:
+    ```output
+    aws-cli/2.15.30 Python/3.11.8 Linux/4.14.336-257.568.amzn2.x86_64 exec-env/CloudShell glibc/2.26 prompt/off
+    ```
+
+=== 4. Install VNC Server
+
+As part of the overall setup, you'll be configuring a VNC server to provide a graphical desktop environment on your bastion host. Installing the VNC server package is the first step.
+
+*   **For RHEL-like systems (e.g., `tigervnc-server`):**
+    ```bash
+    $ sudo yum install -y tigervnc-server
+    ```
+    (Or `sudo dnf install -y tigervnc-server`)
+
+*   **For Debian-like systems (e.g., `tigervnc-standalone-server` or `tigervnc-server`):**
+    ```bash
+    $ sudo apt install -y tigervnc-standalone-server
+    ```
+    (On some older Ubuntu versions, it might be `sudo apt install -y tigervnc-server`)
+
+[NOTE]
+The actual configuration of the VNC server, including setting up users, passwords, and starting the service, will be covered in the "Configure VNC Server" section. This step only ensures the necessary software package is installed.
+
+=== 5. Install OpenShift & AWS Tools (Placeholder)
+
+While you won't install the *full* OpenShift installer or `oc` CLI yet, it's good to prepare for future steps. The `kubectl` CLI, for instance, is often useful even before an OpenShift cluster is fully deployed. Details on installing the OpenShift installer, `oc` CLI, and `kubectl` will be covered in the "Install OpenShift & AWS Tools" section.
+
+=== Verification
+
+After completing these steps, you can quickly verify that some of the core tools are accessible:
+
+```bash
+$ git --version
+$ jq --version
+$ tmux -V
+$ htop --version
+$ vim --version | head -n 1
+```
+
+If all commands return version information without errors, you have successfully installed the required packages on your bastion host.

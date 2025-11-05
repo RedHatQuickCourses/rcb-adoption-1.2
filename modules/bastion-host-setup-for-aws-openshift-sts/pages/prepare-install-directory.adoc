@@ -1,0 +1,142 @@
+#  Prepare Install Directory
+
+= Prepare Install Directory
+
+Before you can begin deploying an OpenShift cluster, you need to set up a dedicated directory on your bastion host to store the necessary installation files and tools. This includes the OpenShift installer binary, the `oc` client, and the `kubectl` client. A well-organized installation directory is crucial for a smooth deployment process and simplifies post-installation management.
+
+== Why a Dedicated Install Directory?
+
+Using a dedicated directory for your OpenShift installation files provides several benefits:
+
+*   **Organization:** Keeps all related files (installer, client tools, manifests, configuration files) in one place, making them easy to find, manage, and back up.
+*   **Isolation:** Prevents potential conflicts with other system files or applications by segregating OpenShift-specific tools.
+*   **Version Control:** Facilitates managing multiple OpenShift versions if you need to work with different cluster releases.
+*   **Security:** Allows you to set specific permissions on the directory and its contents, enhancing the security posture of your installation assets.
+*   **Clarity:** Clearly indicates the purpose of the files, reducing confusion for you and other administrators.
+
+== Hands-on Activity: Setting up the Installation Directory
+
+In this activity, you will create a new directory, download the required OpenShift and Kubernetes client binaries, and prepare them for use.
+
+IMPORTANT: Ensure you have successfully completed the "Install OpenShift & AWS Tools" section before proceeding, as this activity assumes `wget` and `tar` are available on your bastion host.
+
+=== Step 1: Create the Installation Directory
+
+First, create a new directory to house your OpenShift installation files. A common practice is to create a directory named `openshift-install` within your home directory.
+
+.Open your terminal on the bastion host.
+.Execute the following commands to create the directory and navigate into it:
++
+[source,bash]
+----
+mkdir -p ~/openshift-install
+cd ~/openshift-install
+----
++
+This command first creates the `openshift-install` directory (the `-p` flag ensures that parent directories are created if they don't exist) and then changes your current working directory into it. All subsequent download and extraction commands will execute within this directory.
+
+=== Step 2: Download OpenShift Installer and Client Tools
+
+You'll need two primary sets of binaries:
+
+*   The `openshift-install` binary, which is the core tool used to create, update, and destroy OpenShift clusters.
+*   The `openshift-client` archive, which contains `oc` (the OpenShift Command Line Interface) and `kubectl` (the Kubernetes command-line tool). These are essential for interacting with the cluster after installation.
+
+These binaries are version-specific and *must* match your desired OpenShift cluster version. Using mismatched versions can lead to installation failures or unexpected behavior.
+
+.Determine your desired OpenShift Container Platform (OCP) version. For this guide, we'll use `4.16.0` as an example. You should choose a supported version that meets your project requirements.
+.Execute the following commands to download the `openshift-install` and `openshift-client` binaries. We will use a common public mirror (`mirror.openshift.com`) for demonstration purposes. *For production environments, always download from the official Red Hat Customer Portal or a trusted internal mirror to ensure authenticity and support eligibility.*
++
+[source,bash,subs="attributes"]
+----
+OPENSHIFT_VERSION="4.16.0" # <1>
+
+# Download openshift-install binary
+wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/${OPENSHIFT_VERSION}/openshift-install-linux.tar.gz
+
+# Download openshift-client (contains oc and kubectl)
+wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/${OPENSHIFT_VERSION}/openshift-client-linux.tar.gz
+----
+<1> Replace `4.16.0` with the specific OpenShift version you intend to install. Ensure the `openshift-install` and `openshift-client` versions match.
++
+NOTE: If you encounter issues with `wget` (e.g., certificate errors or proxy requirements), ensure your environment is configured correctly. You may need to set `http_proxy` and `https_proxy` environment variables or configure `wget` to ignore certificate checks (not recommended for production).
+
+=== Step 3: Extract the Binaries
+
+After downloading the compressed archives, you need to extract their contents.
+
+.While still in the `~/openshift-install` directory, execute the following commands to extract the downloaded files:
++
+[source,bash]
+----
+tar -xzf openshift-install-linux.tar.gz
+tar -xzf openshift-client-linux.tar.gz
+----
++
+This will extract the `openshift-install` binary and the `oc` (which also contains `kubectl`) binaries directly into your current directory (`~/openshift-install`). The `-x` flag extracts, `-z` decompresses gzipped files, and `-f` specifies the archive file.
+
+=== Step 4: Verify Binaries and Set Permissions
+
+It's crucial to verify that the binaries are present, correctly named, and have the necessary execute permissions.
+
+.List the contents of your directory and examine their permissions:
++
+[source,bash]
+----
+ls -l
+----
++
+You should see output similar to this, showing `openshift-install`, `oc`, and `kubectl` with execute permissions (indicated by an `x` in the permission string, e.g., `-rwxrwxr-x`):
++
+[source,text]
+----
+-rwxrwxr-x. 1 user user 53966848 Mar 11 09:30 openshift-install
+-rw-rw-r--. 1 user user 51221370 Mar 11 09:29 openshift-install-linux.tar.gz
+-rwxrwxr-x. 1 user user 18632704 Mar 11 09:30 oc
+-rwxrwxr-x. 1 user user 18632704 Mar 11 09:30 kubectl
+-rw-rw-r--. 1 user user 25956041 Mar 11 09:29 openshift-client-linux.tar.gz
+----
++
+TROUBLESHOOTING: If `openshift-install`, `oc`, or `kubectl` do not have execute permissions (e.g., they show `-rw-rw-r--` instead of `-rwxrwxr-x`), you can set them manually using `chmod`:
++
+[source,bash]
+----
+chmod +x openshift-install oc kubectl
+----
+
+=== Step 5: Add Binaries to PATH (Optional but Recommended)
+
+To make `openshift-install`, `oc`, and `kubectl` accessible from any directory in your terminal without having to specify their full path (e.g., `~/openshift-install/oc`), you can add the `~/openshift-install` directory to your system's `PATH` environment variable.
+
+.Edit your shell's configuration file. For most Linux systems using Bash, this is `~/.bashrc`. If you are using Zsh, it would be `~/.zshrc`.
++
+[source,bash]
+----
+vi ~/.bashrc # or nano ~/.bashrc, or vi ~/.zshrc
+----
+.Add the following line at the end of the file. This appends your `openshift-install` directory to the existing `PATH`.
++
+[source,bash]
+----
+export PATH=$PATH:~/openshift-install
+----
+.Save the file and exit the editor.
+.Apply the changes by sourcing the configuration file or by opening a new terminal session:
++
+[source,bash]
+----
+source ~/.bashrc # or source ~/.zshrc
+----
+
+.Verify that the commands are now globally accessible by checking their versions:
++
+[source,bash]
+----
+openshift-install version
+oc version
+kubectl version --client
+----
++
+You should see version information for each tool, confirming they are correctly installed and discoverable from any directory.
+
+Congratulations! You have successfully prepared your installation directory and made the necessary OpenShift and Kubernetes tools available on your bastion host. This environment is now ready for cluster deployment or interaction.

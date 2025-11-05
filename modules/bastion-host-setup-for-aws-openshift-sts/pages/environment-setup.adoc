@@ -1,0 +1,131 @@
+#  Environment Setup
+
+This section guides you through setting up a dedicated bastion host on AWS. This bastion host will serve as your central control point for deploying, managing, and interacting with your OpenShift cluster on AWS using Security Token Service (STS) credentials.
+
+A bastion host is a specialized server that provides a secure, controlled access point into a private network from an external network. In the context of OpenShift on AWS, it acts as the jump box from which you will execute all OpenShift installation and management commands, providing a secure and centralized location for your tools and credentials.
+
+== Launching the AWS EC2 Bastion Host
+
+The first step is to provision an EC2 instance that will serve as your bastion host. This instance needs sufficient resources and proper network configuration to perform its role effectively.
+
+=== Prerequisites
+
+Before you begin, ensure you have:
+
+*   An AWS account with appropriate permissions to launch EC2 instances, create security groups, and manage IAM roles.
+*   An existing AWS Virtual Private Cloud (VPC) with at least one public subnet where the bastion host will reside.
+*   An SSH client on your local machine.
+
+=== Hands-on Activity: Provisioning the EC2 Instance
+
+Follow these steps to launch your bastion host EC2 instance:
+
+.  **Log in to the AWS Management Console:**
+    Navigate to the EC2 dashboard.
+
+.  **Launch a New Instance:**
+    Click on the *Launch instances* button.
+
+.  **Choose an Amazon Machine Image (AMI):**
+    We recommend using a Red Hat Enterprise Linux (RHEL) 8 or 9 AMI for optimal compatibility with OpenShift tools.
+    For example, search for "RHEL 8" or "RHEL 9" in the AWS Marketplace AMIs and select a suitable option.
+    image::ec2-launch-ami.png[Choose AMI, 800]
+
+.  **Choose an Instance Type:**
+    Select an instance type with at least 8 GiB of memory and 2 vCPUs. A `t3.large`, `t3.xlarge`, or `m5.large` instance type is generally recommended.
+    For this guide, we will use `t3.large`.
+    image::ec2-launch-instance-type.png[Choose Instance Type, 800]
+
+.  **Configure Instance Details:**
+    *   **Network:** Select your existing VPC and a public subnet.
+    *   **Auto-assign Public IP:** Ensure this is *Enable* so your instance receives a public IP address.
+    *   **Storage:** Increase the root volume size to at least 100 GiB. We recommend using `gp3` for better performance and cost efficiency.
+        *   Size: `100` GiB
+        *   Volume Type: `gp3`
+    image::ec2-launch-instance-details.png[Configure Instance Details, 800]
+    image::ec2-launch-storage.png[Configure Storage, 800]
+
+.  **Configure Security Group:**
+    This is a critical step for secure access. You have two options:
+
+    *   **Create a new security group:**
+        *   **Security group name:** `openshift-bastion-sg` (or similar)
+        *   **Description:** `Security group for OpenShift Bastion Host`
+        *   **Inbound rules:**
+            *   **SSH (Port 22):**
+                *   Type: `SSH`
+                *   Source: `My IP` (automatically detects your current public IP address) or a specific IP range if known. This limits SSH access to your workstation.
+            *   **VNC (Port 5901):**
+                *   Type: `Custom TCP`
+                *   Port Range: `5901`
+                *   Source: `My IP` (to allow VNC access from your workstation).
+    *   **Select an existing security group:** If you have an existing security group with appropriate SSH and VNC access rules, you can use that.
+
+    image::ec2-launch-security-group.png[Configure Security Group, 800]
+
+.  **Review and Launch:**
+    Review all configurations and click *Launch instance*.
+
+.  **Create a New Key Pair (or use existing):**
+    *   If you don't have one, select "Create a new key pair".
+    *   Enter a key pair name (e.g., `openshift-bastion-key`).
+    *   Click *Download Key Pair*. **Keep this `.pem` file secure, as you will need it to connect to your instance.**
+    *   If you have an existing key pair, select it.
+
+    image::ec2-launch-keypair.png[Create Key Pair, 800]
+
+.  **Launch Instances:**
+    Click *Launch Instances*. Your EC2 instance will now begin provisioning.
+
+== Connecting to Your Bastion Host
+
+Once your EC2 instance is running and its status checks have passed, you can connect to it using SSH.
+
+=== Hands-on Activity: SSH Access
+
+.  **Locate your key pair file:**
+    Ensure the `.pem` file you downloaded earlier is in a secure and accessible location on your local machine.
+
+.  **Set appropriate permissions for your key pair:**
+    Open a terminal on your local machine and run:
+    ```bash
+    chmod 400 openshift-bastion-key.pem
+    ```
+    Replace `openshift-bastion-key.pem` with the actual name of your key file.
+
+.  **Retrieve the Public IP or DNS Name:**
+    From the AWS EC2 dashboard, select your bastion host instance. Note its *Public IPv4 DNS* or *Public IPv4 address*.
+
+.  **Connect via SSH:**
+    Open your terminal and execute the following command:
+    ```bash
+    ssh -i "openshift-bastion-key.pem" ec2-user@<YOUR_BASTION_HOST_PUBLIC_IP_OR_DNS>
+    ```
+    *   Replace `openshift-bastion-key.pem` with the path to your key file.
+    *   Replace `ec2-user` with the default username for your AMI (e.g., `ec2-user` for Amazon Linux and RHEL, `admin` for Debian, `ubuntu` for Ubuntu).
+    *   Replace `<YOUR_BASTION_HOST_PUBLIC_IP_OR_DNS>` with the actual public IP address or DNS name of your bastion host.
+
+    You should now be logged into your bastion host.
+
+[[troubleshooting-environment-setup]]
+== Troubleshooting Common Environment Setup Issues
+
+*   **"Permission denied (publickey)."**
+    *   **Cause:** Incorrect permissions on your `.pem` file or the wrong key file being used.
+    *   **Solution:** Ensure `chmod 400 openshift-bastion-key.pem` was run. Verify you are using the correct key file for the instance.
+*   **"Connection timed out" or "Host unreachable."**
+    *   **Cause:** Security group not allowing SSH, instance not fully launched, or incorrect public IP/DNS.
+    *   **Solution:**
+        *   Check the security group attached to the instance and ensure port 22 (SSH) is open from your IP address.
+        *   Verify the instance state is "running" and status checks are "2/2 checks passed" in the EC2 console.
+        *   Confirm you are using the correct Public IP or DNS name.
+*   **Insufficient Disk Space After Launch:**
+    *   **Cause:** Did not increase the root volume size during instance provisioning.
+    *   **Solution:** You can modify the EBS volume size for a running instance through the EC2 console. After modification, you might need to extend the filesystem within the OS.
+        *   To extend the filesystem on RHEL/Amazon Linux:
+            ```bash
+            sudo growpart /dev/nvme0n1 1 # Adjust device if necessary, e.g., /dev/xvda 1
+            sudo xfs_growfs /             # Or resize2fs /dev/xvda1 if using ext4
+            df -h
+            ```
+            (Note: The exact command depends on the device name and filesystem type. `lsblk` and `df -h` can help identify.)

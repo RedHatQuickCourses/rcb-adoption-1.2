@@ -1,0 +1,178 @@
+#  Install OpenShift & AWS Tools
+
+This section guides you through installing the essential command-line tools for interacting with and deploying OpenShift clusters on Amazon Web Services (AWS). These tools, namely the OpenShift Command Line Interface (`oc`), the OpenShift Installer (`openshift-install`), and the AWS Command Line Interface (`aws`), are fundamental for managing your OpenShift environment.
+
+=== Install OpenShift & AWS Tools
+
+Before you can deploy and manage your OpenShift cluster on AWS, you need to set up your bastion host with the necessary command-line tools. This involves installing the OpenShift CLI, the OpenShift Installer, and the AWS CLI.
+
+The OpenShift CLI (`oc`) allows you to interact directly with an OpenShift cluster once it's deployed, managing applications, projects, and cluster resources. The OpenShift Installer (`openshift-install`) is used for deploying new OpenShift clusters. Finally, the AWS CLI provides a command-line interface for interacting with AWS services, which is crucial for the OpenShift installer to provision and manage AWS infrastructure.
+
+The following activities will walk you through the installation process for each of these critical tools.
+
+==== Activity: Install OpenShift CLI (`oc`)
+
+The `oc` command-line tool is your primary interface for managing and interacting with your OpenShift cluster. It allows you to perform operations such as deploying applications, managing projects, inspecting cluster resources, and much more.
+
+.Goal
+Install the `oc` command-line tool on your bastion host.
+
+.Steps
+
+.  *Determine the OpenShift Version:*
+    It's crucial to install the `oc` CLI version that matches or is compatible with the OpenShift cluster version you plan to deploy or manage. For this training, we will use OpenShift Container Platform (OCP) 4.14 as an example. You can always adjust the download URL and instructions for a different version if needed.
+    (If you are unsure of the latest stable release, you can check the official Red Hat OpenShift downloads page or `mirror.openshift.com` for the desired version.)
+
+.  *Download the OpenShift CLI:*
+    Navigate to a temporary directory and download the `oc` client for Linux. Ensure you choose the correct architecture (e.g., `x86_64`).
+
+    [source,bash]
+    ----
+    cd /tmp
+    # For OpenShift 4.14.x on x86_64:
+    wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/4.14.16/openshift-client-linux.tar.gz
+    # Always verify the integrity of downloaded files.
+    # For example, you can compare the checksum if provided on the download page.
+    ----
+    NOTE: The version `4.14.16` is an example. Please replace `4.14.16` with the specific patch version you intend to use. You can find the latest patch versions for OCP 4.14 at `https://mirror.openshift.com/pub/openshift-v4/clients/ocp/4.14.x/`.
+
+.  *Extract the Archive:*
+    Extract the downloaded archive. This will typically produce `oc` and `kubectl` executables.
+
+    [source,bash]
+    ----
+    tar -xzf openshift-client-linux.tar.gz
+    ----
+
+.  *Move Executables to a PATH Directory:*
+    Move the `oc` (and `kubectl`) executables to a directory that is in your system's `PATH`, such as `/usr/local/bin`, to make them globally accessible.
+
+    [source,bash]
+    ----
+    sudo mv oc kubectl /usr/local/bin/
+    ----
+
+.  *Verify the Installation:*
+    Confirm that the `oc` command is accessible and reports the correct version.
+
+    [source,bash]
+    ----
+    oc version
+    ----
+
+    You should see output similar to this:
+
+    [source,text]
+    ----
+    Client Version: 4.14.x
+    Kustomize Version: v5.0.1
+    ----
+
+==== Activity: Install OpenShift Installer (`openshift-install`)
+
+The `openshift-install` command-line tool is responsible for orchestrating the deployment of an OpenShift cluster. It handles all the underlying infrastructure provisioning (in AWS's case) and the installation of the OpenShift components.
+
+.Goal
+Install the `openshift-install` tool on your bastion host.
+
+.Steps
+
+.  *Determine the OpenShift Version:*
+    Like `oc`, the `openshift-install` tool must match the OpenShift cluster version you intend to deploy. We will continue using OCP 4.14 as an example.
+
+.  *Download the OpenShift Installer:*
+    Navigate to a temporary directory and download the `openshift-install` client for Linux.
+
+    [source,bash]
+    ----
+    cd /tmp
+    # For OpenShift 4.14.x on x86_64:
+    wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/4.14.16/openshift-install-linux.tar.gz
+    # Verify integrity if checksum is available.
+    ----
+    NOTE: Again, replace `4.14.16` with the specific patch version you intend to use.
+
+.  *Extract the Archive:*
+    Extract the downloaded archive. This will produce the `openshift-install` executable.
+
+    [source,bash]
+    ----
+    tar -xzf openshift-install-linux.tar.gz
+    ----
+
+.  *Move Executable to a PATH Directory:*
+    Move the `openshift-install` executable to `/usr/local/bin/` to make it globally accessible.
+
+    [source,bash]
+    ----
+    sudo mv openshift-install /usr/local/bin/
+    ----
+
+.  *Verify the Installation:*
+    Confirm that the `openshift-install` command is accessible and reports the correct version.
+
+    [source,bash]
+    ----
+    openshift-install version
+    ----
+
+    You should see output similar to this:
+
+    [source,text]
+    ----
+    openshift-install 4.14.x
+    built from commit abcdef12345
+    release image registry.ci.openshift.org/ocp/release:4.14.x
+    ----
+
+==== Activity: Install AWS CLI
+
+The AWS Command Line Interface (CLI) is an open-source tool that enables you to interact with AWS services using commands in your command-line shell. It's essential for the OpenShift installer to provision and manage AWS resources on your behalf.
+
+.Goal
+Install the AWS CLI on your bastion host.
+
+.Steps
+
+.  *Download the AWS CLI Installer:*
+    Navigate to a temporary directory and download the AWS CLI v2 bundle for Linux.
+
+    [source,bash]
+    ----
+    cd /tmp
+    curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    ----
+
+.  *Unzip the Installer:*
+    Extract the contents of the downloaded zip file.
+
+    [source,bash]
+    ----
+    sudo apt install -y unzip # Ensure unzip is installed
+    unzip awscliv2.zip
+    ----
+
+.  *Run the Installer:*
+    Execute the installation script. This will install the AWS CLI to `/usr/local/aws-cli` and create a symbolic link in `/usr/local/bin`.
+
+    [source,bash]
+    ----
+    sudo ./aws/install
+    ----
+
+.  *Verify the Installation:*
+    Confirm that the `aws` command is accessible and reports the correct version.
+
+    [source,bash]
+    ----
+    aws --version
+    ----
+
+    You should see output similar to this:
+
+    [source,text]
+    ----
+    aws-cli/2.x.x Python/3.x.x Linux/5.x.x botocore/2.x.x
+    ----
+
+With these tools successfully installed, your bastion host is now equipped to manage and deploy OpenShift clusters on AWS. The next step will involve configuring your AWS STS credentials, which these tools will use to authenticate with your AWS account.

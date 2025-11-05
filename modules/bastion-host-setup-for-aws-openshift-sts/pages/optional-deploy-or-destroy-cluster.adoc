@@ -1,0 +1,128 @@
+#  (Optional) Deploy or Destroy Cluster
+
+Here's the content for the "(Optional) Deploy or Destroy Cluster" topic, formatted in Antora AsciiDoc:
+
+```asciidoc
+= (Optional) Deploy or Destroy Cluster
+:navtitle: Deploy/Destroy Cluster
+
+This section covers the final, *optional* steps of deploying or destroying an OpenShift cluster using the `openshift-install` utility from your configured bastion host. This demonstrates the ultimate purpose of setting up the bastion – to serve as a secure and equipped jump host for managing your OpenShift clusters in AWS.
+
+It's crucial to understand that these operations can take a significant amount of time (cluster deployment typically 40-60 minutes) and involve substantial AWS resource provisioning or de-provisioning.
+
+[[deploy-cluster]]
+== Deploying an OpenShift Cluster
+
+Once your bastion host is fully configured, `openshift-install` and `oc` CLIs are installed, and your `install-config.yaml` is prepared in your install directory, you are ready to initiate the cluster deployment. The `openshift-install create cluster` command orchestrates the creation of all necessary AWS resources (VPCs, subnets, EC2 instances, load balancers, etc.) and then deploys the OpenShift control plane and worker nodes.
+
+The bastion host provides a stable environment for this long-running process, even if your local network connection is interrupted, provided your VNC/SSH session to the bastion remains active.
+
+=== Hands-on Activity: Deploying Your Cluster
+
+.  **Navigate to your install directory**:
++
+Ensure you are in the directory where your `install-config.yaml` (and potentially `auth/kubeconfig`) is located.
++
+[source,bash]
+----
+cd ~/openshift-install-dir/mycluster
+----
+
+.  **Start the cluster creation process**:
++
+Run the `create cluster` command. The utility will read your `install-config.yaml` and begin provisioning resources.
++
+[source,bash]
+----
+openshift-install create cluster --dir=.
+----
++
+_Note:_ The `--dir=.` argument specifies that the `install-config.yaml` and output files should be taken from and written to the current directory.
+
+.  **Monitor the deployment**:
++
+The command will output progress messages. This process can take approximately 40-60 minutes. Do *not* close your terminal or interrupt the process until it completes successfully.
++
+You will see output similar to:
++
+[source,text]
+----
+INFO Waiting for Kubernetes API to be available...
+INFO Install complete!
+INFO To access the cluster as the system:admin user, run 'export KUBECONFIG=/home/ec2-user/openshift-install-dir/mycluster/auth/kubeconfig'
+INFO Then run 'oc login -u system:admin' to log in with the admin user and password
+INFO Access the OpenShift web console here: <OpenShift Console URL>
+INFO Login to the console with user: kubeadmin and password: <kubeadmin password>
+----
++
+_Important:_ Make sure to save the `kubeadmin` password provided in the output, as you will need it to log in to the OpenShift web console and as the `kubeadmin` user via `oc login`.
+
+.  **Verify cluster access**:
++
+Once the deployment is complete, set your `KUBECONFIG` environment variable and verify you can access the cluster.
++
+[source,bash]
+----
+export KUBECONFIG=~/openshift-install-dir/mycluster/auth/kubeconfig
+oc whoami
+oc get nodes
+----
++
+You should see `system:admin` as the current user and a list of your cluster nodes.
+
+[[destroy-cluster]]
+== Destroying an OpenShift Cluster
+
+The `openshift-install destroy cluster` command is used to tear down an entire OpenShift cluster, removing all associated AWS resources. This is a critical operation and should only be performed when you are absolutely certain you want to delete the cluster and all its data. There is no undo for this command.
+
+This command also expects to find the cluster's installation assets (including the original `install-config.yaml` and generated state files) in the specified directory to correctly identify and remove all resources.
+
+=== Hands-on Activity: Destroying Your Cluster
+
+.  **Navigate to your install directory**:
++
+Ensure you are in the directory where your `install-config.yaml` and other installation assets (like `metadata.json`) are located. This is typically the same directory you used for deployment.
++
+[source,bash]
+----
+cd ~/openshift-install-dir/mycluster
+----
+
+.  **Start the cluster destruction process**:
++
+Execute the `destroy cluster` command. This will prompt you to confirm the action.
++
+[source,bash]
+----
+openshift-install destroy cluster --dir=.
+----
+
+.  **Confirm the destruction**:
++
+The utility will ask you to confirm the action. Type `yes` and press Enter to proceed.
++
+[source,text]
+----
+? Are you sure you want to destroy the cluster? Yes
+----
+
+.  **Monitor the destruction**:
++
+The command will output progress as it de-provisions resources from AWS. This process can also take a significant amount of time (e.g., 20-40 minutes), depending on the number of resources.
++
+You will see output similar to:
++
+[source,text]
+----
+INFO Destroying resources...
+INFO Destroy complete!
+----
++
+_Caution:_ Do not interrupt this process. If it is interrupted, some AWS resources might be left orphaned, requiring manual cleanup.
+
+.  **Verify resource removal (optional)**:
++
+You can log into your AWS console to verify that the EC2 instances, VPC, S3 buckets, etc., associated with your OpenShift cluster have been removed.
+
+By completing these optional steps, you have successfully used your bastion host to manage the lifecycle of an AWS OpenShift cluster, demonstrating the effectiveness of your setup.
+```

@@ -1,0 +1,12 @@
+#  Bastion Host Setup for AWS OpenShift STS
+
+A Bastion Host setup is essential for securely managing OpenShift clusters on AWS using Security Token Service (STS). This dedicated host provides a centralized and controlled environment for cluster lifecycle operations. The comprehensive setup involves:
+
+* Environment Setup
+* Install Required Packages
+* Configure VNC Server
+* Install OpenShift & AWS Tools
+* Configure AWS STS Credentials
+* Prepare Install Directory
+
+This prepared bastion host then enables efficient deployment or destruction of the AWS OpenShift STS clusters.
