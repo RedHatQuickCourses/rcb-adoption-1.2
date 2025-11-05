@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Environment Setup :: Bastion Host Setup for AWS OpenShift STS</title>
+    <link rel="prev" href="bastion-host-setup-for-aws-openshift-sts.html">
+    <link rel="next" href="install-required-packages.html">
+    <meta name="generator" content="Antora 3.1.3">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Bastion Host Setup for AWS OpenShift STS</a>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="rcb-adoption-1.2" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Bastion Host Setup for AWS OpenShift STS</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="environment-setup.html">Environment Setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="install-required-packages.html">Install Required Packages</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="configure-vnc-server.html">Configure VNC Server</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="install-openshift-aws-tools.html">Install OpenShift &amp; AWS Tools</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="configure-aws-sts-credentials.html">Configure AWS STS Credentials</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="prepare-install-directory.html">Prepare Install Directory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="optional-deploy-or-destroy-cluster.html">(Optional) Deploy or Destroy Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Bastion Host Setup for AWS OpenShift STS</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Bastion Host Setup for AWS OpenShift STS</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a></li>
+    <li><a href="environment-setup.html">Environment Setup</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Environment Setup</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section guides you through setting up a dedicated bastion host on AWS. This bastion host will serve as your central control point for deploying, managing, and interacting with your OpenShift cluster on AWS using Security Token Service (STS) credentials.</p>
+</div>
+<div class="paragraph">
+<p>A bastion host is a specialized server that provides a secure, controlled access point into a private network from an external network. In the context of OpenShift on AWS, it acts as the jump box from which you will execute all OpenShift installation and management commands, providing a secure and centralized location for your tools and credentials.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_launching_the_aws_ec2_bastion_host"><a class="anchor" href="#_launching_the_aws_ec2_bastion_host"></a>Launching the AWS EC2 Bastion Host</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The first step is to provision an EC2 instance that will serve as your bastion host. This instance needs sufficient resources and proper network configuration to perform its role effectively.</p>
+</div>
+<div class="sect2">
+<h3 id="_prerequisites"><a class="anchor" href="#_prerequisites"></a>Prerequisites</h3>
+<div class="paragraph">
+<p>Before you begin, ensure you have:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>An AWS account with appropriate permissions to launch EC2 instances, create security groups, and manage IAM roles.</p>
+</li>
+<li>
+<p>An existing AWS Virtual Private Cloud (VPC) with at least one public subnet where the bastion host will reside.</p>
+</li>
+<li>
+<p>An SSH client on your local machine.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_hands_on_activity_provisioning_the_ec2_instance"><a class="anchor" href="#_hands_on_activity_provisioning_the_ec2_instance"></a>Hands-on Activity: Provisioning the EC2 Instance</h3>
+<div class="paragraph">
+<p>Follow these steps to launch your bastion host EC2 instance:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Log in to the AWS Management Console:</strong>
+Navigate to the EC2 dashboard.</p>
+</li>
+<li>
+<p><strong>Launch a New Instance:</strong>
+Click on the <strong>Launch instances</strong> button.</p>
+</li>
+<li>
+<p><strong>Choose an Amazon Machine Image (AMI):</strong>
+We recommend using a Red Hat Enterprise Linux (RHEL) 8 or 9 AMI for optimal compatibility with OpenShift tools.
+For example, search for "RHEL 8" or "RHEL 9" in the AWS Marketplace AMIs and select a suitable option.
+image::ec2-launch-ami.png[Choose AMI, 800]</p>
+</li>
+<li>
+<p><strong>Choose an Instance Type:</strong>
+Select an instance type with at least 8 GiB of memory and 2 vCPUs. A <code>t3.large</code>, <code>t3.xlarge</code>, or <code>m5.large</code> instance type is generally recommended.
+For this guide, we will use <code>t3.large</code>.
+image::ec2-launch-instance-type.png[Choose Instance Type, 800]</p>
+</li>
+<li>
+<p><strong>Configure Instance Details:</strong></p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Network:</strong> Select your existing VPC and a public subnet.</p>
+</li>
+<li>
+<p><strong>Auto-assign Public IP:</strong> Ensure this is <strong>Enable</strong> so your instance receives a public IP address.</p>
+</li>
+<li>
+<p><strong>Storage:</strong> Increase the root volume size to at least 100 GiB. We recommend using <code>gp3</code> for better performance and cost efficiency.</p>
+</li>
+<li>
+<p>Size: <code>100</code> GiB</p>
+</li>
+<li>
+<p>Volume Type: <code>gp3</code>
+image::ec2-launch-instance-details.png[Configure Instance Details, 800]
+image::ec2-launch-storage.png[Configure Storage, 800]</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Configure Security Group:</strong>
+This is a critical step for secure access. You have two options:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Create a new security group:</strong></p>
+</li>
+<li>
+<p><strong>Security group name:</strong> <code>openshift-bastion-sg</code> (or similar)</p>
+</li>
+<li>
+<p><strong>Description:</strong> <code>Security group for OpenShift Bastion Host</code></p>
+</li>
+<li>
+<p><strong>Inbound rules:</strong></p>
+</li>
+<li>
+<p><strong>SSH (Port 22):</strong></p>
+</li>
+<li>
+<p>Type: <code>SSH</code></p>
+</li>
+<li>
+<p>Source: <code>My IP</code> (automatically detects your current public IP address) or a specific IP range if known. This limits SSH access to your workstation.</p>
+</li>
+<li>
+<p><strong>VNC (Port 5901):</strong></p>
+</li>
+<li>
+<p>Type: <code>Custom TCP</code></p>
+</li>
+<li>
+<p>Port Range: <code>5901</code></p>
+</li>
+<li>
+<p>Source: <code>My IP</code> (to allow VNC access from your workstation).</p>
+</li>
+<li>
+<p><strong>Select an existing security group:</strong> If you have an existing security group with appropriate SSH and VNC access rules, you can use that.</p>
+<div class="literalblock">
+<div class="content">
+<pre>image::ec2-launch-security-group.png[Configure Security Group, 800]</pre>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Review and Launch:</strong>
+Review all configurations and click <strong>Launch instance</strong>.</p>
+</li>
+<li>
+<p><strong>Create a New Key Pair (or use existing):</strong></p>
+<div class="ulist">
+<ul>
+<li>
+<p>If you don&#8217;t have one, select "Create a new key pair".</p>
+</li>
+<li>
+<p>Enter a key pair name (e.g., <code>openshift-bastion-key</code>).</p>
+</li>
+<li>
+<p>Click <strong>Download Key Pair</strong>. <strong>Keep this <code>.pem</code> file secure, as you will need it to connect to your instance.</strong></p>
+</li>
+<li>
+<p>If you have an existing key pair, select it.</p>
+<div class="literalblock">
+<div class="content">
+<pre>image::ec2-launch-keypair.png[Create Key Pair, 800]</pre>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Launch Instances:</strong>
+Click <strong>Launch Instances</strong>. Your EC2 instance will now begin provisioning.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_connecting_to_your_bastion_host"><a class="anchor" href="#_connecting_to_your_bastion_host"></a>Connecting to Your Bastion Host</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Once your EC2 instance is running and its status checks have passed, you can connect to it using SSH.</p>
+</div>
+<div class="sect2">
+<h3 id="_hands_on_activity_ssh_access"><a class="anchor" href="#_hands_on_activity_ssh_access"></a>Hands-on Activity: SSH Access</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Locate your key pair file:</strong>
+Ensure the <code>.pem</code> file you downloaded earlier is in a secure and accessible location on your local machine.</p>
+</li>
+<li>
+<p><strong>Set appropriate permissions for your key pair:</strong>
+Open a terminal on your local machine and run:
+<code><code>bash
+chmod 400 openshift-bastion-key.pem
+</code></code>
+Replace <code>openshift-bastion-key.pem</code> with the actual name of your key file.</p>
+</li>
+<li>
+<p><strong>Retrieve the Public IP or DNS Name:</strong>
+From the AWS EC2 dashboard, select your bastion host instance. Note its <strong>Public IPv4 DNS</strong> or <strong>Public IPv4 address</strong>.</p>
+</li>
+<li>
+<p><strong>Connect via SSH:</strong>
+Open your terminal and execute the following command:
+<code><code>bash
+ssh -i "openshift-bastion-key.pem" ec2-user@&lt;YOUR_BASTION_HOST_PUBLIC_IP_OR_DNS&gt;
+</code></code></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Replace <code>openshift-bastion-key.pem</code> with the path to your key file.</p>
+</li>
+<li>
+<p>Replace <code>ec2-user</code> with the default username for your AMI (e.g., <code>ec2-user</code> for Amazon Linux and RHEL, <code>admin</code> for Debian, <code>ubuntu</code> for Ubuntu).</p>
+</li>
+<li>
+<p>Replace <code>&lt;YOUR_BASTION_HOST_PUBLIC_IP_OR_DNS&gt;</code> with the actual public IP address or DNS name of your bastion host.</p>
+<div class="literalblock">
+<div class="content">
+<pre>You should now be logged into your bastion host.</pre>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="troubleshooting-environment-setup"><a class="anchor" href="#troubleshooting-environment-setup"></a>Troubleshooting Common Environment Setup Issues</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>"Permission denied (publickey)."</strong></p>
+</li>
+<li>
+<p><strong>Cause:</strong> Incorrect permissions on your <code>.pem</code> file or the wrong key file being used.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> Ensure <code>chmod 400 openshift-bastion-key.pem</code> was run. Verify you are using the correct key file for the instance.</p>
+</li>
+<li>
+<p><strong>"Connection timed out" or "Host unreachable."</strong></p>
+</li>
+<li>
+<p><strong>Cause:</strong> Security group not allowing SSH, instance not fully launched, or incorrect public IP/DNS.</p>
+</li>
+<li>
+<p><strong>Solution:</strong></p>
+</li>
+<li>
+<p>Check the security group attached to the instance and ensure port 22 (SSH) is open from your IP address.</p>
+</li>
+<li>
+<p>Verify the instance state is "running" and status checks are "2/2 checks passed" in the EC2 console.</p>
+</li>
+<li>
+<p>Confirm you are using the correct Public IP or DNS name.</p>
+</li>
+<li>
+<p><strong>Insufficient Disk Space After Launch:</strong></p>
+</li>
+<li>
+<p><strong>Cause:</strong> Did not increase the root volume size during instance provisioning.</p>
+</li>
+<li>
+<p><strong>Solution:</strong> You can modify the EBS volume size for a running instance through the EC2 console. After modification, you might need to extend the filesystem within the OS.</p>
+</li>
+<li>
+<p>To extend the filesystem on RHEL/Amazon Linux:
+<code><code>bash
+sudo growpart /dev/nvme0n1 1 # Adjust device if necessary, e.g., /dev/xvda 1
+sudo xfs_growfs /             # Or resize2fs /dev/xvda1 if using ext4
+df -h
+</code></code>
+(Note: The exact command depends on the device name and filesystem type. <code>lsblk</code> and <code>df -h</code> can help identify.)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a></span>
+  <span class="next"><a href="install-required-packages.html">Install Required Packages</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>

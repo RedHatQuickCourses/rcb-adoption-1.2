@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Configure VNC Server :: Bastion Host Setup for AWS OpenShift STS</title>
+    <link rel="prev" href="install-required-packages.html">
+    <link rel="next" href="install-openshift-aws-tools.html">
+    <meta name="generator" content="Antora 3.1.3">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Bastion Host Setup for AWS OpenShift STS</a>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="rcb-adoption-1.2" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Bastion Host Setup for AWS OpenShift STS</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="environment-setup.html">Environment Setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="install-required-packages.html">Install Required Packages</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="configure-vnc-server.html">Configure VNC Server</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="install-openshift-aws-tools.html">Install OpenShift &amp; AWS Tools</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="configure-aws-sts-credentials.html">Configure AWS STS Credentials</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="prepare-install-directory.html">Prepare Install Directory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="optional-deploy-or-destroy-cluster.html">(Optional) Deploy or Destroy Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Bastion Host Setup for AWS OpenShift STS</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Bastion Host Setup for AWS OpenShift STS</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a></li>
+    <li><a href="configure-vnc-server.html">Configure VNC Server</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Configure VNC Server</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Here&#8217;s the content for "Configure VNC Server" in Antora AsciiDoc format:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-asciidoc hljs" data-lang="asciidoc">[[bastion-vnc-server]]
+= Configure VNC Server
+
+In a typical AWS OpenShift deployment, while much of the work can be done via SSH and the command line, there are scenarios where a graphical desktop environment on your bastion host can significantly simplify tasks. This includes using GUI-based tools for specific AWS services, web browsers for accessing console UIs, or simply having a more familiar desktop experience for complex operations. A Virtual Network Computing (VNC) server allows you to access this graphical desktop remotely.
+
+== What is VNC?
+
+VNC (Virtual Network Computing) is a graphical desktop sharing system that allows you to remotely control a computer from another machine. It transmits keyboard and mouse events from one computer (the client) to another (the server), and sends the graphical screen updates back in the other direction, over a network. This effectively provides you with a full graphical desktop interface on your bastion host, accessible from your local machine.
+
+Using VNC for a bastion host provides several advantages:
+
+*   **GUI-based tools:** Access graphical applications like web browsers (Firefox, Chrome), file managers, or specific AWS GUI tools if needed.
+*   **Visual debugging:** Sometimes visualizing file structures or application outputs in a graphical environment can be easier than pure command-line.
+*   **Simplified workflows:** For users less comfortable with extensive command-line interactions, a desktop environment can streamline certain tasks.
+*   **Web console access:** Directly browse to the AWS Management Console or OpenShift Console from the bastion host itself.
+
+The configuration involves installing a VNC server application, setting up a light-weight desktop environment (like XFCE), and configuring it to start securely.
+
+== Hands-on Activity: Configure VNC Server
+
+This activity will guide you through installing a VNC server and a desktop environment on your bastion host, and then configuring it for remote access.
+
+=== Prerequisites
+
+*   A running bastion host (e.g., an EC2 instance) with SSH access.
+*   `sudo` privileges on the bastion host.
+*   Internet connectivity from the bastion host to download packages.
+
+=== Step 1: Install VNC Server and a Desktop Environment
+
+We'll install `tigervnc-server` as our VNC server and XFCE as a light-weight desktop environment. XFCE is chosen for its efficiency and minimal resource consumption, making it ideal for a server environment.
+
+. Connect to your bastion host via SSH:
++
+```bash
+ssh -i /path/to/your/key.pem ec2-user@your-bastion-ip</code></pre>
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Update your system&#8217;s package list:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo yum update -y # For RHEL/CentOS/Amazon Linux
+# sudo apt update -y # For Ubuntu/Debian</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Install <code>tigervnc-server</code> and XFCE desktop environment:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo yum install -y tigervnc-server xfce4-panel xfce4-session xterm # For RHEL/CentOS/Amazon Linux
+# sudo apt install -y tigervnc-standalone-server xfce4 xfce4-goodies # For Ubuntu/Debian</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The exact package names for XFCE might vary slightly depending on your specific Linux distribution and version. The provided commands are common for Amazon Linux 2/RHEL-like and Ubuntu/Debian.
+</td>
+</tr>
+</table>
+</div>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_2_set_vnc_password"><a class="anchor" href="#_step_2_set_vnc_password"></a>Step 2: Set VNC Password</h3>
+<div class="paragraph">
+<p>The first time you run <code>vncserver</code>, it will prompt you to set a password for VNC access. This password is <strong>separate</strong> from your SSH password.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Run <code>vncserver</code> to initialize the configuration and set a password:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vncserver</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You will be prompted to enter and verify a password. It will also ask if you want to set a view-only password (optional, usually "n").</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-console hljs" data-lang="console">You will require a password to access your desktops.
+
+Password:
+Verify:
+Would you like to enter a view-only password (y/n)? n
+
+New 'your-bastion-hostname:1 (ec2-user)' desktop is your-bastion-hostname:1
+
+Creating default startup script /home/ec2-user/.vnc/xstartup
+Creating default config file /home/ec2-user/.vnc/config
+Starting applications specified in /home/ec2-user/.vnc/xstartup
+Log file is /home/ec2-user/.vnc/your-bastion-hostname:1.log</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This command starts a VNC server on display <code>:1</code> (port 5901) and creates the necessary configuration files in <code>~/.vnc/</code>.</p>
+</div>
+</li>
+<li>
+<p>Stop the VNC server for now, as we need to configure its startup script:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vncserver -kill :1</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_3_configure_vnc_startup_script"><a class="anchor" href="#_step_3_configure_vnc_startup_script"></a>Step 3: Configure VNC Startup Script</h3>
+<div class="paragraph">
+<p>The <code>~/.vnc/xstartup</code> file dictates what applications or desktop environment should be launched when a VNC session starts. We need to configure it to launch XFCE.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Edit the <code>~/.vnc/xstartup</code> file using a text editor like <code>vi</code> or <code>nano</code>:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vi ~/.vnc/xstartup</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Add or modify the following lines. It&#8217;s often best to comment out the existing lines and add these to ensure a clean XFCE startup:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">#!/bin/sh
+
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+
+# Start XFCE Desktop
+exec startxfce4</code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If <code>startxfce4</code> doesn&#8217;t work, try <code>xfce4-session</code> or <code>startxfce4 &amp;</code>. The <code>unset</code> lines are important for preventing issues with session management and D-Bus.
+</td>
+</tr>
+</table>
+</div>
+</li>
+<li>
+<p>Make the <code>xstartup</code> script executable:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">chmod +x ~/.vnc/xstartup</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_4_create_a_vnc_systemd_service_optional_but_recommended"><a class="anchor" href="#_step_4_create_a_vnc_systemd_service_optional_but_recommended"></a>Step 4: Create a VNC Systemd Service (Optional but Recommended)</h3>
+<div class="paragraph">
+<p>Creating a <code>systemd</code> service allows the VNC server to start automatically on boot and be managed easily.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Create a new service file for your VNC server. Replace <code>ec2-user</code> with your actual username if different, and <code>5901</code> with the desired VNC port if you want something other than default <code>:1</code>.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo vi /etc/systemd/system/vncserver@.service</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Add the following content to the service file:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[Unit]
+Description=Remote desktop service (VNC)
+After=syslog.target network.target
+
+[Service]
+Type=forking
+User=ec2-user
+# Clean any existing old sessions
+ExecStartPre=/usr/bin/vncserver -kill %i
+ExecStart=/usr/bin/vncserver %i -geometry 1280x800 -depth 24
+ExecStop=/usr/bin/vncserver -kill %i
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+</div>
+</div>
+<div class="ulist NOTE">
+<ul class="NOTE">
+<li>
+<p><code>User=ec2-user</code>: Replace <code>ec2-user</code> with the username you are using on your bastion host.</p>
+</li>
+<li>
+<p><code>ExecStart=/usr/bin/vncserver %i -geometry 1280x800 -depth 24</code>: This line specifies the resolution (<code>1280x800</code>) and color depth (<code>24</code>) for your VNC desktop. Adjust these values as per your preference.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p>Reload the <code>systemd</code> daemon to recognize the new service:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo systemctl daemon-reload</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Enable the VNC service to start on boot for display <code>:1</code> (port 5901):</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo systemctl enable vncserver@:1.service</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Start the VNC server service:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo systemctl start vncserver@:1.service</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Verify that the VNC server is running:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">sudo systemctl status vncserver@:1.service</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You should see output indicating the service is <code>active (running)</code>.</p>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_5_configure_security_group_for_vnc_access_aws_specific"><a class="anchor" href="#_step_5_configure_security_group_for_vnc_access_aws_specific"></a>Step 5: Configure Security Group for VNC Access (AWS Specific)</h3>
+<div class="paragraph">
+<p>For your local VNC client to connect to the bastion host, you need to allow incoming traffic on the VNC port in the AWS Security Group associated with your bastion host.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Go to the AWS EC2 console.</p>
+</li>
+<li>
+<p>Navigate to "Instances" and select your bastion host instance.</p>
+</li>
+<li>
+<p>In the "Security" tab, click on the security group linked to your instance.</p>
+</li>
+<li>
+<p>Edit the inbound rules of the security group.</p>
+</li>
+<li>
+<p>Add a new inbound rule:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Type:</strong> Custom TCP</p>
+</li>
+<li>
+<p><strong>Port Range:</strong> <code>5901</code> (for display <code>:1</code>)</p>
+</li>
+<li>
+<p><strong>Source:</strong> <code>My IP</code> (recommended for security) or the specific IP range from which you will connect. Avoid <code>0.0.0.0/0</code> unless absolutely necessary and you understand the security implications.</p>
+</li>
+<li>
+<p><strong>Description:</strong> Allow VNC from my IP</p>
+</li>
+</ul>
+</div>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_6_connect_from_your_local_machine"><a class="anchor" href="#_step_6_connect_from_your_local_machine"></a>Step 6: Connect from your Local Machine</h3>
+<div class="paragraph">
+<p>Now you can connect to your VNC server from your local machine. You will need a VNC client. Popular clients include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>RealVNC Viewer</strong> (cross-platform)</p>
+</li>
+<li>
+<p><strong>TigerVNC Viewer</strong> (cross-platform)</p>
+</li>
+<li>
+<p><strong>macOS Screen Sharing</strong> (built-in, uses <code>vnc://</code> URL)</p>
+</li>
+<li>
+<p><strong>TightVNC Viewer</strong> (Windows)</p>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Download and install your preferred VNC client on your local machine.</p>
+</li>
+<li>
+<p>Open your VNC client and enter the bastion host&#8217;s public IP address followed by the display number. For display <code>:1</code>, this is port <code>5901</code>.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">your-bastion-ip:5901</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">your-bastion-ip:1</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>When prompted, enter the VNC password you set in Step 2.</p>
+</li>
+</ol>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>You should now see the XFCE desktop environment of your bastion host.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="troubleshooting-vnc"><a class="anchor" href="#troubleshooting-vnc"></a>Troubleshooting VNC Connectivity</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Cannot connect / Connection refused:</strong></p>
+</li>
+<li>
+<p>Check if the VNC server is running on the bastion host: <code>sudo systemctl status vncserver@:1.service</code></p>
+</li>
+<li>
+<p>Verify the AWS Security Group rules allow inbound traffic on port <code>5901</code> from your client IP.</p>
+</li>
+<li>
+<p>Check for local firewall on the bastion host (e.g., <code>firewalld</code>). If enabled, ensure port <code>5901</code> is allowed:
+<code><code>bash
+sudo firewall-cmd --permanent --add-port=5901/tcp
+sudo firewall-cmd --reload
+</code></code></p>
+</li>
+<li>
+<p><strong>Blank screen or error on connect:</strong></p>
+</li>
+<li>
+<p>Review the VNC server log file: <code>cat ~/.vnc/your-bastion-hostname:1.log</code></p>
+</li>
+<li>
+<p>Check the <code>~/.vnc/xstartup</code> script for errors or incorrect commands. Ensure it&#8217;s executable (<code>chmod +x ~/.vnc/xstartup</code>).</p>
+</li>
+<li>
+<p>Kill existing VNC sessions (<code>vncserver -kill :1</code>) and restart the service (<code>sudo systemctl start vncserver@:1.service</code>).</p>
+</li>
+<li>
+<p><strong>Performance issues:</strong></p>
+</li>
+<li>
+<p>Adjust the VNC resolution (<code>-geometry</code>) or color depth (<code>-depth</code>) in the <code>vncserver@.service</code> file.</p>
+</li>
+<li>
+<p>Ensure you have a stable network connection to the bastion host.</p>
+</li>
+<li>
+<p>Consider using SSH tunneling for VNC, which provides encryption and often better performance by compressing the traffic.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>By successfully configuring VNC, you now have a versatile graphical interface on your bastion host, ready for tasks that benefit from a desktop environment.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs"></code></pre>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="install-required-packages.html">Install Required Packages</a></span>
+  <span class="next"><a href="install-openshift-aws-tools.html">Install OpenShift &amp; AWS Tools</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>

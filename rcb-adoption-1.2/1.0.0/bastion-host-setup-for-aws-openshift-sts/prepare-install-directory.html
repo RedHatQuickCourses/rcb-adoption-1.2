@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Prepare Install Directory :: Bastion Host Setup for AWS OpenShift STS</title>
+    <link rel="prev" href="configure-aws-sts-credentials.html">
+    <link rel="next" href="optional-deploy-or-destroy-cluster.html">
+    <meta name="generator" content="Antora 3.1.3">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <script>var uiRootPath = '../../../_'</script>
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://www.redhat.com" target="_blank"><img src="../../../_/img/redhat-logo.png" height="40px" alt="Red Hat"></a>
+      <a class="navbar-item" style="font-size: 24px; color: white" href="../../..">Bastion Host Setup for AWS OpenShift STS</a>
+      <button class="navbar-burger" data-target="topbar-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="https://github.com/RedHatQuickCourses/REPLACEREPONAME/issues" target="_blank">Report Issues</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="rcb-adoption-1.2" data-version="1.0.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <h3 class="title"><a href="../index.html">Bastion Host Setup for AWS OpenShift STS</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../LABENV/index.html">Lab Environment</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="environment-setup.html">Environment Setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="install-required-packages.html">Install Required Packages</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="configure-vnc-server.html">Configure VNC Server</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="install-openshift-aws-tools.html">Install OpenShift &amp; AWS Tools</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="configure-aws-sts-credentials.html">Configure AWS STS Credentials</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="prepare-install-directory.html">Prepare Install Directory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="optional-deploy-or-destroy-cluster.html">(Optional) Deploy or Destroy Cluster</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../appendix/appendix.html">Appendix</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Bastion Host Setup for AWS OpenShift STS</span>
+    <span class="version">1.0.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <a class="title" href="../index.html">Bastion Host Setup for AWS OpenShift STS</a>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">1.0.0</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="bastion-host-setup-for-aws-openshift-sts.html">Bastion Host Setup for AWS OpenShift STS</a></li>
+    <li><a href="prepare-install-directory.html">Prepare Install Directory</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Prepare Install Directory</h1>
+<h1 id="_prepare_install_directory" class="sect0"><a class="anchor" href="#_prepare_install_directory"></a>Prepare Install Directory</h1>
+<div class="paragraph">
+<p>Before you can begin deploying an OpenShift cluster, you need to set up a dedicated directory on your bastion host to store the necessary installation files and tools. This includes the OpenShift installer binary, the <code>oc</code> client, and the <code>kubectl</code> client. A well-organized installation directory is crucial for a smooth deployment process and simplifies post-installation management.</p>
+</div>
+<div class="sect1">
+<h2 id="_why_a_dedicated_install_directory"><a class="anchor" href="#_why_a_dedicated_install_directory"></a>Why a Dedicated Install Directory?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Using a dedicated directory for your OpenShift installation files provides several benefits:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Organization:</strong> Keeps all related files (installer, client tools, manifests, configuration files) in one place, making them easy to find, manage, and back up.</p>
+</li>
+<li>
+<p><strong>Isolation:</strong> Prevents potential conflicts with other system files or applications by segregating OpenShift-specific tools.</p>
+</li>
+<li>
+<p><strong>Version Control:</strong> Facilitates managing multiple OpenShift versions if you need to work with different cluster releases.</p>
+</li>
+<li>
+<p><strong>Security:</strong> Allows you to set specific permissions on the directory and its contents, enhancing the security posture of your installation assets.</p>
+</li>
+<li>
+<p><strong>Clarity:</strong> Clearly indicates the purpose of the files, reducing confusion for you and other administrators.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_hands_on_activity_setting_up_the_installation_directory"><a class="anchor" href="#_hands_on_activity_setting_up_the_installation_directory"></a>Hands-on Activity: Setting up the Installation Directory</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In this activity, you will create a new directory, download the required OpenShift and Kubernetes client binaries, and prepare them for use.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+Ensure you have successfully completed the "Install OpenShift &amp; AWS Tools" section before proceeding, as this activity assumes <code>wget</code> and <code>tar</code> are available on your bastion host.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_step_1_create_the_installation_directory"><a class="anchor" href="#_step_1_create_the_installation_directory"></a>Step 1: Create the Installation Directory</h3>
+<div class="paragraph">
+<p>First, create a new directory to house your OpenShift installation files. A common practice is to create a directory named <code>openshift-install</code> within your home directory.</p>
+</div>
+<div class="paragraph">
+<div class="title">Execute the following commands to create the directory and navigate into it:</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">mkdir -p ~/openshift-install
+cd ~/openshift-install</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>+
+This command first creates the <code>openshift-install</code> directory (the <code>-p</code> flag ensures that parent directories are created if they don&#8217;t exist) and then changes your current working directory into it. All subsequent download and extraction commands will execute within this directory.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_2_download_openshift_installer_and_client_tools"><a class="anchor" href="#_step_2_download_openshift_installer_and_client_tools"></a>Step 2: Download OpenShift Installer and Client Tools</h3>
+<div class="paragraph">
+<p>You&#8217;ll need two primary sets of binaries:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>openshift-install</code> binary, which is the core tool used to create, update, and destroy OpenShift clusters.</p>
+</li>
+<li>
+<p>The <code>openshift-client</code> archive, which contains <code>oc</code> (the OpenShift Command Line Interface) and <code>kubectl</code> (the Kubernetes command-line tool). These are essential for interacting with the cluster after installation.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These binaries are version-specific and <strong>must</strong> match your desired OpenShift cluster version. Using mismatched versions can lead to installation failures or unexpected behavior.</p>
+</div>
+<div class="paragraph">
+<div class="title">Execute the following commands to download the <code>openshift-install</code> and <code>openshift-client</code> binaries. We will use a common public mirror (<code>mirror.openshift.com</code>) for demonstration purposes. <strong>For production environments, always download from the official Red Hat Customer Portal or a trusted internal mirror to ensure authenticity and support eligibility.</strong></div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">OPENSHIFT_VERSION="4.16.0" # <1>
+
+# Download openshift-install binary
+wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/${OPENSHIFT_VERSION}/openshift-install-linux.tar.gz
+
+# Download openshift-client (contains oc and kubectl)
+wget https://mirror.openshift.com/pub/openshift-v4/clients/ocp/${OPENSHIFT_VERSION}/openshift-client-linux.tar.gz</code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Replace <code>4.16.0</code> with the specific OpenShift version you intend to install. Ensure the <code>openshift-install</code> and <code>openshift-client</code> versions match.
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If you encounter issues with <code>wget</code> (e.g., certificate errors or proxy requirements), ensure your environment is configured correctly. You may need to set <code>http_proxy</code> and <code>https_proxy</code> environment variables or configure <code>wget</code> to ignore certificate checks (not recommended for production).
+</td>
+</tr>
+</table>
+</div></td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_3_extract_the_binaries"><a class="anchor" href="#_step_3_extract_the_binaries"></a>Step 3: Extract the Binaries</h3>
+<div class="paragraph">
+<p>After downloading the compressed archives, you need to extract their contents.</p>
+</div>
+<div class="paragraph">
+<div class="title">While still in the <code>~/openshift-install</code> directory, execute the following commands to extract the downloaded files:</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">tar -xzf openshift-install-linux.tar.gz
+tar -xzf openshift-client-linux.tar.gz</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>+
+This will extract the <code>openshift-install</code> binary and the <code>oc</code> (which also contains <code>kubectl</code>) binaries directly into your current directory (<code>~/openshift-install</code>). The <code>-x</code> flag extracts, <code>-z</code> decompresses gzipped files, and <code>-f</code> specifies the archive file.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_4_verify_binaries_and_set_permissions"><a class="anchor" href="#_step_4_verify_binaries_and_set_permissions"></a>Step 4: Verify Binaries and Set Permissions</h3>
+<div class="paragraph">
+<p>It&#8217;s crucial to verify that the binaries are present, correctly named, and have the necessary execute permissions.</p>
+</div>
+<div class="paragraph">
+<div class="title">List the contents of your directory and examine their permissions:</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ls -l</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>+
+You should see output similar to this, showing <code>openshift-install</code>, <code>oc</code>, and <code>kubectl</code> with execute permissions (indicated by an <code>x</code> in the permission string, e.g., <code>-rwxrwxr-x</code>):</p>
+</div>
+<div class="paragraph">
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">-rwxrwxr-x. 1 user user 53966848 Mar 11 09:30 openshift-install
+-rw-rw-r--. 1 user user 51221370 Mar 11 09:29 openshift-install-linux.tar.gz
+-rwxrwxr-x. 1 user user 18632704 Mar 11 09:30 oc
+-rwxrwxr-x. 1 user user 18632704 Mar 11 09:30 kubectl
+-rw-rw-r--. 1 user user 25956041 Mar 11 09:29 openshift-client-linux.tar.gz</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>+
+TROUBLESHOOTING: If <code>openshift-install</code>, <code>oc</code>, or <code>kubectl</code> do not have execute permissions (e.g., they show <code>-rw-rw-r--</code> instead of <code>-rwxrwxr-x</code>), you can set them manually using <code>chmod</code>:</p>
+</div>
+<div class="paragraph">
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">chmod +x openshift-install oc kubectl</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_step_5_add_binaries_to_path_optional_but_recommended"><a class="anchor" href="#_step_5_add_binaries_to_path_optional_but_recommended"></a>Step 5: Add Binaries to PATH (Optional but Recommended)</h3>
+<div class="paragraph">
+<p>To make <code>openshift-install</code>, <code>oc</code>, and <code>kubectl</code> accessible from any directory in your terminal without having to specify their full path (e.g., <code>~/openshift-install/oc</code>), you can add the <code>~/openshift-install</code> directory to your system&#8217;s <code>PATH</code> environment variable.</p>
+</div>
+<div class="paragraph">
+<div class="title">Edit your shell&#8217;s configuration file. For most Linux systems using Bash, this is <code>~/.bashrc</code>. If you are using Zsh, it would be <code>~/.zshrc</code>.</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">vi ~/.bashrc # or nano ~/.bashrc, or vi ~/.zshrc</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<div class="title">Add the following line at the end of the file. This appends your <code>openshift-install</code> directory to the existing <code>PATH</code>.</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export PATH=$PATH:~/openshift-install</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<div class="title">Apply the changes by sourcing the configuration file or by opening a new terminal session:</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">source ~/.bashrc # or source ~/.zshrc</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<div class="title">Verify that the commands are now globally accessible by checking their versions:</div>
+<p>+</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">openshift-install version
+oc version
+kubectl version --client</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>+
+You should see version information for each tool, confirming they are correctly installed and discoverable from any directory.</p>
+</div>
+<div class="paragraph">
+<p>Congratulations! You have successfully prepared your installation directory and made the necessary OpenShift and Kubernetes tools available on your bastion host. This environment is now ready for cluster deployment or interaction.</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="configure-aws-sts-credentials.html">Configure AWS STS Credentials</a></span>
+  <span class="next"><a href="optional-deploy-or-destroy-cluster.html">(Optional) Deploy or Destroy Cluster</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <img src="../../../_/img/rhl-logo-red.png" height="40px" alt="Red Hat"  href="https://redhat.com" >
+</footer><script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>
